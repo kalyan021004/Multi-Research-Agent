@@ -18,6 +18,7 @@ import json
 import time
 
 from fastapi import FastAPI, BackgroundTasks, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
@@ -26,7 +27,16 @@ from .schemas import RunStatus
 from .state_store import RedisStateStore
 
 app = FastAPI(title="Multi-Agent Research Assistant")
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",  # Vite frontend
+        "https://your-frontend-domain.vercel.app",  # Replace after deployment
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 # One shared store for the process. In tests this gets swapped via
 # dependency override / monkeypatch — see test_api.py.
 _store = RedisStateStore()

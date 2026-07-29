@@ -14,7 +14,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 # Now copy the actual application code
-COPY app ./app
+COPY . .
 
 # Sync again to install the project itself (fast — deps are already cached above)
 RUN uv sync --frozen --no-dev

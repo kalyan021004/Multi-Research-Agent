@@ -1,0 +1,249 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --surface: 255 255 255;
+    --surface-raised: 255 255 255;
+    --border-glass: 15 23 42 / 0.08;
+    --glass-tint: 255 255 255 / 0.72;
+    --page: 246 247 251;
+  }
+
+  .dark {
+    --surface: 17 17 31;
+    --surface-raised: 22 22 40;
+    --border-glass: 255 255 255 / 0.09;
+    --glass-tint: 18 18 32 / 0.62;
+    --page: 8 8 15;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-[rgb(var(--page))] font-sans text-slate-700 antialiased dark:text-slate-300;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5 {
+    @apply font-display tracking-tight text-slate-900 dark:text-white;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-[rgb(var(--page))];
+    border-radius: 0.5rem;
+  }
+
+  ::selection {
+    @apply bg-brand-500/30 text-slate-900 dark:text-white;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full border-4 border-solid border-transparent bg-slate-400/40 bg-clip-padding;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-400/70;
+  }
+}
+
+@layer components {
+  /* ---- Glassmorphism ---------------------------------------------------- */
+  .glass {
+    background: rgb(var(--glass-tint));
+    border: 1px solid rgb(var(--border-glass));
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    @apply shadow-glass;
+  }
+
+  .glass-strong {
+    background: rgb(var(--glass-tint));
+    border: 1px solid rgb(var(--border-glass));
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+    @apply shadow-glass;
+  }
+
+  /* Hairline highlight along the top edge — reads as lit glass. */
+  .glass-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-sheen::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.55),
+      transparent
+    );
+    opacity: 0.6;
+  }
+  .dark .glass-sheen::before {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  }
+
+  /* ---- Text treatments -------------------------------------------------- */
+  .text-gradient {
+    @apply bg-brand-gradient bg-clip-text text-transparent;
+    background-size: 200% 200%;
+  }
+
+  .text-gradient-animated {
+    @apply text-gradient animate-gradient-pan;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400;
+  }
+
+  /* ---- Buttons ---------------------------------------------------------- */
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-2xl px-4 py-2.5
+           font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .btn-ghost {
+    @apply btn text-slate-600 hover:bg-slate-900/5 hover:text-slate-900
+           dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white;
+  }
+
+  .btn-outline {
+    @apply btn border border-slate-900/10 bg-white/60 text-slate-700 hover:border-brand-400/60
+           hover:text-brand-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-200
+           dark:hover:border-brand-400/50 dark:hover:text-white;
+  }
+
+  /* ---- Aurora field ----------------------------------------------------- */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .aurora__blob {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(90px);
+    opacity: 0.55;
+  }
+  .dark .aurora__blob {
+    opacity: 0.4;
+  }
+
+  /* ---- Timeline relay thread -------------------------------------------- */
+  .relay-thread {
+    @apply bg-relay-thread;
+  }
+  .relay-thread--pending {
+    background-image: linear-gradient(
+      180deg,
+      rgba(100, 116, 139, 0.35) 0 8px,
+      transparent 8px 16px
+    );
+    background-size: 100% 16px;
+  }
+  .relay-thread--active {
+    background-image: linear-gradient(
+      180deg,
+      rgba(139, 92, 246, 0.9) 0 14px,
+      rgba(139, 92, 246, 0.15) 14px 28px
+    );
+    background-size: 100% 28px;
+    @apply animate-thread-flow;
+  }
+
+  /* ---- Skeleton shimmer -------------------------------------------------- */
+  .skeleton {
+    @apply relative overflow-hidden rounded-lg bg-slate-200/70 dark:bg-white/[0.07];
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.45),
+      transparent
+    );
+  }
+  .dark .skeleton::after {
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.08),
+      transparent
+    );
+  }
+
+  /* ---- Report typography ------------------------------------------------- */
+  .report a[href^='#src-'] {
+    @apply mx-0.5 inline-flex min-w-[1.35rem] justify-center rounded-md bg-brand-500/15 px-1
+           align-super font-mono text-[0.68em] font-semibold text-brand-600 no-underline
+           transition-colors hover:bg-brand-500/30 dark:text-brand-300;
+  }
+
+  .source-flash {
+    animation: source-flash 1.6s ease-out;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .mask-fade-b {
+    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@keyframes source-flash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgba(124, 58, 237, 0);
+  }
+}
+
+/* Respect the user's motion preference throughout. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
