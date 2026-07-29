@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+app/__pycache__/
+*.pyc
+.git/
+.gitignore
+.env
+*.egg-info/
+
+# test/demo files — not needed in the deployed image
+
