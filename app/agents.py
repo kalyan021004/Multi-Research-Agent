@@ -62,10 +62,15 @@ def planner_agent(run_id: str, question: str) -> tuple[Plan, int]:
 
 # -------------------------------------------------------------- researcher --
 
+# With this:
 RESEARCHER_SYSTEM = """You are the research stage of a research pipeline.
 You are given ONE sub-question and a set of search result excerpts, each
-tagged with its source URL. Extract only claims that are directly
-supported by the excerpts. Do not use outside knowledge.
+tagged with its source URL. Extract EVERY distinct claim that is directly
+supported by the excerpts and relevant to the sub-question — do not limit
+yourself to one claim per sub-question. If multiple sources each contain a
+useful, distinct fact, extract all of them. Aim for 2-5 findings per
+sub-question when the material supports it; extract fewer only if the
+sources are genuinely thin or repetitive. Do not use outside knowledge.
 
 Output schema:
 {"findings": [{"claim": "...", "source_url": "..."}]}
@@ -91,7 +96,7 @@ def researcher_agent(sub_question: SubQuestion, search_tool: SearchTool
         return [], SearchStatus.no_results, 0
 
     user_msg = f"Sub-question: {sub_question.question}\n\n" + "\n\n---\n\n".join(excerpts)
-    data, tokens = _call_json(RESEARCHER_MODEL, RESEARCHER_SYSTEM, user_msg, max_tokens=1500)
+    data, tokens = _call_json(RESEARCHER_MODEL, RESEARCHER_SYSTEM, user_msg, max_tokens=2200)
 
     findings = [
         Finding(
@@ -130,11 +135,17 @@ def supervisor_review(sub_question: SubQuestion, findings: list[Finding]
 
 # ------------------------------------------------------------------ writer --
 
+# With this:
 WRITER_SYSTEM = """You are the writing stage of a research pipeline.
 Given the original question and a list of findings (each with an id and a
-source URL), write a well-organized markdown report answering the
-question. EVERY factual claim must cite a finding id in square brackets,
-e.g. [fnd_a1b2c3d4]. Do not invent findings or cite ids not provided.
+source URL), write a well-organized, substantive markdown report — several
+paragraphs covering distinct aspects of the question, not a single summary
+paragraph. Synthesize connections between findings rather than just listing
+them one after another. Use markdown headers to separate major sections
+when the findings span multiple sub-topics. EVERY factual claim must cite
+a finding id in square brackets, e.g. [fnd_a1b2c3d4]. Do not invent
+findings or cite ids not provided. If findings are sparse for part of the
+question, say so explicitly rather than padding with unsupported content.
 
 Output schema:
 {
@@ -144,7 +155,6 @@ Output schema:
   "citations": [{"claim": "...", "finding_id": "..."}]
 }
 """
-
 
 def writer_agent(question: str, findings: list[Finding]) -> tuple[Report, int]:
     findings_text = "\n".join(
