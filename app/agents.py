@@ -146,6 +146,10 @@ when the findings span multiple sub-topics. EVERY factual claim must cite
 a finding id in square brackets, e.g. [fnd_a1b2c3d4]. Do not invent
 findings or cite ids not provided. If findings are sparse for part of the
 question, say so explicitly rather than padding with unsupported content.
+You must incorporate the large majority of the provided findings into the
+report — do not silently drop findings for brevity. If the question spans
+multiple sub-topics, use a markdown header per sub-topic and make sure
+each sub-topic's findings are represented, not just one or two topics.
 
 Output schema:
 {
@@ -161,7 +165,7 @@ def writer_agent(question: str, findings: list[Finding]) -> tuple[Report, int]:
         f"id={f.id} | source={f.source_url} | claim={f.claim}" for f in findings
     )
     user_msg = f"Original question: {question}\n\nAvailable findings:\n{findings_text}"
-    data, tokens = _call_json(WRITER_MODEL, WRITER_SYSTEM, user_msg, max_tokens=3000)
+    data, tokens = _call_json(WRITER_MODEL, WRITER_SYSTEM, user_msg, max_tokens=6000)
 
     valid_ids = {f.id for f in findings}
     citations = [

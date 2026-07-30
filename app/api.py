@@ -84,6 +84,13 @@ def _run_and_release(run_id: str, store: RedisStateStore):
         with _active_runs_lock:
             _active_runs -= 1
 
+
+@app.get("/")
+def hello():
+    return{
+        "Welcome to My Research Agent"
+    }
+
 @app.get("/research/{run_id}")
 def get_research(run_id: str):
     store = get_store()
