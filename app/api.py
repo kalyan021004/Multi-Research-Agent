@@ -25,6 +25,11 @@ from pydantic import BaseModel
 from . import run_manager
 from .schemas import RunStatus
 from .state_store import RedisStateStore
+import threading
+
+MAX_CONCURRENT_RUNS = 2  # tuned for a 512MB instance — raise this if you upgrade the plan
+_active_runs = 0
+_active_runs_lock = threading.Lock()
 
 app = FastAPI(title="Multi-Agent Research Assistant")
 app.add_middleware(
@@ -56,14 +61,28 @@ class ResearchAccepted(BaseModel):
 
 @app.post("/research", response_model=ResearchAccepted, status_code=202)
 def create_research(payload: ResearchRequest, background_tasks: BackgroundTasks):
+    global _active_runs
+    with _active_runs_lock:
+        if _active_runs >= MAX_CONCURRENT_RUNS:
+            raise HTTPException(
+                status_code=503,
+                detail=f"At capacity ({MAX_CONCURRENT_RUNS} concurrent runs). Try again shortly.",
+            )
+        _active_runs += 1
+
     store = get_store()
     run_id = run_manager.create_run(payload.question, store)
-    # BackgroundTasks runs sync functions in a threadpool (Starlette does
-    # this automatically), so this doesn't block the event loop even
-    # though resume_run() makes blocking HTTP calls to Groq/Tavily.
-    background_tasks.add_task(run_manager.resume_run, run_id, store)
+    background_tasks.add_task(_run_and_release, run_id, store)
     return ResearchAccepted(run_id=run_id)
 
+
+def _run_and_release(run_id: str, store: RedisStateStore):
+    global _active_runs
+    try:
+        run_manager.resume_run(run_id, store)
+    finally:
+        with _active_runs_lock:
+            _active_runs -= 1
 
 @app.get("/research/{run_id}")
 def get_research(run_id: str):
